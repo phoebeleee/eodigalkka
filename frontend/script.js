@@ -1,0 +1,43 @@
+const form = document.querySelector("#place-search");
+const filters = form.querySelector("fieldset");
+const searchStatus = document.querySelector("#search-status");
+const results = document.querySelector("#place-results");
+
+function placeCard(place) {
+    const item = document.createElement("li");
+    const title = document.createElement("h2");
+    const address = document.createElement("p");
+
+    title.textContent = place.name;
+    address.textContent = place.address || "주소 정보 없음";
+    item.append(title, address);
+    return item;
+}
+
+form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (filters.disabled) return;
+
+    const query = new URLSearchParams(new FormData(form));
+    const region = form.elements.region.selectedOptions[0].textContent;
+    const category = form.elements.category.selectedOptions[0].textContent;
+
+    filters.disabled = true;
+    results.replaceChildren();
+    searchStatus.textContent = "여행지를 찾고 있습니다.";
+
+    try {
+        const response = await fetch(`${form.action}?${query}`);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+        const { items } = await response.json();
+        results.replaceChildren(...items.map(placeCard));
+        searchStatus.textContent = items.length
+            ? `${region} · ${category} 검색 결과 ${items.length}곳`
+            : `${region} · ${category} 검색 결과가 없습니다. 다른 조건을 선택해 보세요.`;
+    } catch {
+        searchStatus.textContent = "장소 정보를 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.";
+    } finally {
+        filters.disabled = false;
+    }
+});

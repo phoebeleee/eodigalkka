@@ -6,12 +6,40 @@
     <meta name="description" content="지역과 장소 종류로 국내 여행지를 고르고, 장소마다 추천 이유를 살펴보세요.">
     <title>어디갈까 · 국내 여행지 추천</title>
     <link rel="stylesheet" href="/static/style.css">
+    <script src="/static/script.js" defer></script>
 </head>
 <body>
     <main class="intro">
         <h1>어디갈까</h1>
         <p class="tagline">어느 지역으로 떠나나요? 가 보고 싶은 곳을 찾아보세요.</p>
-        <p class="status">여행지 검색과 장소별 추천 이유는 준비 중입니다.</p>
+        <form id="place-search" action="/api/places">
+            <fieldset class="filters" aria-label="여행지 검색 조건">
+                <label>
+                    지역
+                    <select name="region" required>
+                        <option value="">지역 선택</option>
+                        <option value="11">서울</option>
+                        <option value="26">부산</option>
+                        <option value="28">인천</option>
+                        <option value="41">경기</option>
+                        <option value="51">강원</option>
+                        <option value="50">제주</option>
+                    </select>
+                </label>
+                <label>
+                    장소 종류
+                    <select name="category" required>
+                        <option value="">장소 종류 선택</option>
+                        <option value="12">관광지</option>
+                        <option value="14">문화시설</option>
+                        <option value="39">음식점</option>
+                    </select>
+                </label>
+                <button type="submit">여행지 찾기</button>
+            </fieldset>
+        </form>
+        <p id="search-status" class="status" role="status"></p>
+        <ul id="place-results" class="results" aria-label="여행지 검색 결과"></ul>
     </main>
 </body>
 </html>

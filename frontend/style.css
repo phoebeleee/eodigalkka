@@ -12,7 +12,7 @@ body {
 .intro {
     max-width: 48rem;
     margin-inline: auto;
-    padding: clamp(4rem, 16vh, 10rem) clamp(1.25rem, 5vw, 3rem) 4rem;
+    padding: clamp(3rem, 10vh, 7rem) clamp(1.25rem, 5vw, 3rem) 4rem;
 }
 
 h1 {
@@ -30,11 +30,89 @@ h1 {
     word-break: keep-all;
 }
 
-.status {
+.filters {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    align-items: end;
+    gap: 1rem;
     margin: 0;
-    padding-top: 1rem;
-    border-top: 1px solid #a0ae9e;
+    padding: 1.25rem;
+    border: 1px solid #a0ae9e;
+    border-radius: 1rem;
+    background: #fffefa;
+}
+
+.filters label {
+    display: grid;
+    gap: 0.5rem;
+    font-weight: 650;
+}
+
+.filters select,
+.filters button {
+    min-height: 2.875rem;
+    border: 1px solid #788e7d;
+    border-radius: 0.5rem;
+    padding-inline: 0.75rem;
+    font: inherit;
+}
+
+.filters select {
+    color: inherit;
+    background: white;
+}
+
+.filters button {
+    background: #245638;
+    color: white;
+    cursor: pointer;
+}
+
+.filters button:disabled {
+    opacity: 0.75;
+    cursor: wait;
+}
+
+.status {
+    min-height: 1.6em;
+    margin: 1rem 0;
     color: #405747;
     line-height: 1.6;
     word-break: keep-all;
+}
+
+.results {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.results li {
+    padding: 1rem 1.25rem;
+    border: 1px solid #c5cfc1;
+    border-radius: 0.75rem;
+    background: #fffefa;
+    overflow-wrap: anywhere;
+}
+
+.results h2,
+.results p {
+    margin: 0;
+}
+
+.results h2 {
+    font-size: 1.125rem;
+}
+
+.results p {
+    margin-top: 0.375rem;
+    color: #405747;
+}
+
+@media (max-width: 36rem) {
+    .filters {
+        grid-template-columns: 1fr;
+    }
 }
