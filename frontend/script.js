@@ -7,10 +7,13 @@ function placeCard(place) {
     const item = document.createElement("li");
     const title = document.createElement("h2");
     const address = document.createElement("p");
+    const reason = document.createElement("p");
 
     title.textContent = place.name;
     address.textContent = place.address || "주소 정보 없음";
-    item.append(title, address);
+    reason.className = "reason";
+    reason.textContent = place.reason || "추천 이유를 불러오지 못했습니다.";
+    item.append(title, address, reason);
     return item;
 }
 
@@ -24,17 +27,18 @@ form.addEventListener("submit", async (event) => {
 
     filters.disabled = true;
     results.replaceChildren();
-    searchStatus.textContent = "여행지를 찾고 있습니다.";
+    searchStatus.textContent = "여행지와 추천 이유를 불러오고 있습니다.";
 
     try {
         const response = await fetch(`${form.action}?${query}`);
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
-        const { items } = await response.json();
+        const { items, notice } = await response.json();
         results.replaceChildren(...items.map(placeCard));
         searchStatus.textContent = items.length
             ? `${region} · ${category} 검색 결과 ${items.length}곳`
             : `${region} · ${category} 검색 결과가 없습니다. 다른 조건을 선택해 보세요.`;
+        if (notice) searchStatus.textContent += ` · ${notice}`;
     } catch {
         searchStatus.textContent = "장소 정보를 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.";
     } finally {

@@ -5,8 +5,10 @@ from typing import Literal
 from fastapi import FastAPI
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
 
 from core.places import PlaceLookupError, search_places
+from core.reasons import ReasonGenerationError, generate_reasons
 
 
 FRONTEND_DIR = Path(__file__).resolve().parent / "frontend"
@@ -14,6 +16,18 @@ logger = logging.getLogger(__name__)
 
 app = FastAPI(title="어디갈까")
 app.mount("/static", StaticFiles(directory=FRONTEND_DIR), name="static")
+
+
+class PlaceResult(BaseModel):
+    id: str
+    name: str
+    address: str
+    reason: str | None = None
+
+
+class SearchResult(BaseModel):
+    items: list[PlaceResult]
+    notice: str | None = None
 
 
 @app.get("/", include_in_schema=False)
@@ -26,13 +40,14 @@ def ping() -> dict[str, str]:
     return {"status": "ok"}
 
 
-@app.get("/api/places", response_model=dict[str, list[dict[str, str]]])
+@app.get("/api/places", response_model=SearchResult)
 def places(
     region: Literal["11", "26", "28", "41", "50", "51"],
     category: Literal["12", "14", "39"],
-) -> dict[str, list[dict[str, str]]] | JSONResponse:
+    tone: Literal["brief", "friendly"] = "brief",
+) -> SearchResult | JSONResponse:
     try:
-        return {"items": search_places(region, category)}
+        found = search_places(region, category)
     except PlaceLookupError as error:
         logger.warning("Place lookup failed: %s", error)
         return JSONResponse(
@@ -42,3 +57,18 @@ def places(
                 "error": "장소 정보를 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.",
             },
         )
+
+    if not found:
+        return SearchResult(items=[])
+
+    try:
+        reasons = generate_reasons(found, tone)
+    except ReasonGenerationError as error:
+        logger.warning("Reason generation failed: %s", error)
+        reasons = {}
+
+    items = [PlaceResult(**place, reason=reasons.get(place["id"])) for place in found]
+    notice = None
+    if any(place.reason is None for place in items):
+        notice = "추천 이유를 불러오지 못한 장소가 있습니다."
+    return SearchResult(items=items, notice=notice)
