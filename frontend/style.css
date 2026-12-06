@@ -1,0 +1,40 @@
+:root {
+    color-scheme: light;
+    font-family: system-ui, "Malgun Gothic", sans-serif;
+    color: #183427;
+    background: #f7f6ee;
+}
+
+body {
+    margin: 0;
+}
+
+.intro {
+    max-width: 48rem;
+    margin-inline: auto;
+    padding: clamp(4rem, 16vh, 10rem) clamp(1.25rem, 5vw, 3rem) 4rem;
+}
+
+h1 {
+    margin: 0;
+    font-size: clamp(3.25rem, 12vw, 7rem);
+    font-weight: 800;
+    letter-spacing: -0.075em;
+    line-height: 1.15;
+}
+
+.tagline {
+    margin: 1.25rem 0 2.5rem;
+    font-size: clamp(1.125rem, 3vw, 1.5rem);
+    line-height: 1.6;
+    word-break: keep-all;
+}
+
+.status {
+    margin: 0;
+    padding-top: 1rem;
+    border-top: 1px solid #a0ae9e;
+    color: #405747;
+    line-height: 1.6;
+    word-break: keep-all;
+}
