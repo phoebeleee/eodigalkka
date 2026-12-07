@@ -1,5 +1,6 @@
 import json
 import os
+from http.client import HTTPException
 from urllib.error import HTTPError
 from urllib.parse import unquote, urlencode
 from urllib.request import urlopen
@@ -32,7 +33,7 @@ def search_places(region: str, category: str) -> list[dict[str, str]]:
             payload = json.load(response)
     except HTTPError as error:
         raise PlaceLookupError(f"TourAPI returned HTTP {error.code}") from None
-    except OSError:
+    except (OSError, HTTPException):
         raise PlaceLookupError("TourAPI connection failed") from None
     except ValueError:
         raise PlaceLookupError("TourAPI returned a non-JSON response") from None
