@@ -1,7 +1,27 @@
 const form = document.querySelector("#place-search");
 const filters = form.querySelector("fieldset");
+const regionSelect = form.elements.region;
+const regionMap = form.querySelector(".region-map");
+const regionButtons = regionMap.querySelectorAll("[data-region]");
 const searchStatus = document.querySelector("#search-status");
 const results = document.querySelector("#place-results");
+
+function showSelectedRegion() {
+    for (const button of regionButtons) {
+        button.setAttribute("aria-pressed", String(button.dataset.region === regionSelect.value));
+    }
+}
+
+regionMap.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-region]");
+    if (!button) return;
+    regionSelect.value = button.dataset.region;
+    showSelectedRegion();
+});
+regionSelect.addEventListener("change", showSelectedRegion);
+window.addEventListener("pageshow", showSelectedRegion);
+showSelectedRegion();
+regionMap.hidden = false;
 
 function placeCard(place) {
     const item = document.createElement("li");
@@ -22,7 +42,7 @@ form.addEventListener("submit", async (event) => {
     if (filters.disabled) return;
 
     const query = new URLSearchParams(new FormData(form));
-    const region = form.elements.region.selectedOptions[0].textContent;
+    const region = regionSelect.selectedOptions[0].textContent;
     const category = form.elements.category.selectedOptions[0].textContent;
 
     filters.disabled = true;

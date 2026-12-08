@@ -9,40 +9,57 @@
     <script src="/static/script.js" defer></script>
 </head>
 <body>
-    <main class="intro">
-        <h1>어디갈까</h1>
-        <p class="tagline">어느 지역으로 떠나나요? 가 보고 싶은 곳을 찾아보세요.</p>
+    <header class="site-header">
+        <h1><span class="brand-mark" aria-hidden="true"></span>어디갈까</h1>
+    </header>
+    <main class="page">
         <form id="place-search" action="/api/places">
             <fieldset class="filters" aria-label="여행지 검색 조건">
-                <label>
-                    지역
-                    <select name="region" required>
-                        <option value="">지역 선택</option>
-                        <option value="11">서울</option>
-                        <option value="26">부산</option>
-                        <option value="28">인천</option>
-                        <option value="41">경기</option>
-                        <option value="51">강원</option>
-                        <option value="50">제주</option>
-                    </select>
-                </label>
-                <label>
-                    장소 종류
-                    <select name="category" required>
-                        <option value="">장소 종류 선택</option>
-                        <option value="12">관광지</option>
-                        <option value="14">문화시설</option>
-                        <option value="39">음식점</option>
-                    </select>
-                </label>
-                <label>
-                    추천 이유 말투
-                    <select name="tone">
-                        <option value="brief">간결한 안내체</option>
-                        <option value="friendly">친근한 여행 가이드체</option>
-                    </select>
-                </label>
-                <button type="submit">여행지 찾기</button>
+                <div class="region-map" role="group" aria-label="지역 선택 약도" hidden>
+                    <div class="map-art">
+                        <img src="/static/korea-sketch.svg" width="440" height="342" alt="">
+                        <button type="button" data-region="28" aria-pressed="false">인천</button>
+                        <button type="button" data-region="11" aria-pressed="false">서울</button>
+                        <button type="button" data-region="41" aria-pressed="false">경기</button>
+                        <button type="button" data-region="51" aria-pressed="false">강원</button>
+                        <button type="button" data-region="26" aria-pressed="false">부산</button>
+                        <button type="button" data-region="50" aria-pressed="false">제주</button>
+                    </div>
+                    <p>여행지 선택용 약도 · 6개 지역</p>
+                </div>
+                <div class="search-panel">
+                    <h2>어느 지역으로 떠나나요?</h2>
+                    <p class="tagline">지도나 목록에서 지역을 고르고, 가 보고 싶은 곳을 찾아보세요.</p>
+                    <label>
+                        지역
+                        <select name="region" required>
+                            <option value="">지역 선택</option>
+                            <option value="11">서울</option>
+                            <option value="26">부산</option>
+                            <option value="28">인천</option>
+                            <option value="41">경기</option>
+                            <option value="51">강원</option>
+                            <option value="50">제주</option>
+                        </select>
+                    </label>
+                    <label>
+                        장소 종류
+                        <select name="category" required>
+                            <option value="">장소 종류 선택</option>
+                            <option value="12">관광지</option>
+                            <option value="14">문화시설</option>
+                            <option value="39">음식점</option>
+                        </select>
+                    </label>
+                    <label>
+                        추천 이유 말투
+                        <select name="tone">
+                            <option value="brief">간결한 안내체</option>
+                            <option value="friendly">친근한 여행 가이드체</option>
+                        </select>
+                    </label>
+                    <button type="submit">여행지 찾기</button>
+                </div>
             </fieldset>
         </form>
         <p id="search-status" class="status" role="status"></p>
