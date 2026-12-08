@@ -1,6 +1,8 @@
 const form = document.querySelector("#place-search");
 const filters = form.querySelector("fieldset");
 const regionSelect = form.elements.region;
+const sortSelect = form.elements.sort;
+const sortNote = document.querySelector("#sort-note");
 const regionMap = form.querySelector(".region-map");
 const regionButtons = regionMap.querySelectorAll("[data-region]");
 const searchStatus = document.querySelector("#search-status");
@@ -22,6 +24,14 @@ regionSelect.addEventListener("change", showSelectedRegion);
 window.addEventListener("pageshow", showSelectedRegion);
 showSelectedRegion();
 regionMap.hidden = false;
+
+function showSortNote() {
+    sortNote.textContent = sortSelect.selectedOptions[0].dataset.description;
+}
+
+sortSelect.addEventListener("change", showSortNote);
+window.addEventListener("pageshow", showSortNote);
+showSortNote();
 
 function placeCard(place) {
     const item = document.createElement("li");

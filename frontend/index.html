@@ -17,7 +17,7 @@
             <fieldset class="filters" aria-label="여행지 검색 조건">
                 <div class="region-map" role="group" aria-label="지역 선택 약도" hidden>
                     <div class="map-art">
-                        <img src="/static/korea-sketch.svg" width="440" height="342" alt="">
+                        <img src="/static/korea-sketch.svg" width="440" height="342" alt="울릉도와 독도를 표시한 한반도 약도">
                         <button type="button" data-region="28" aria-pressed="false">인천</button>
                         <button type="button" data-region="11" aria-pressed="false">서울</button>
                         <button type="button" data-region="41" aria-pressed="false">경기</button>
@@ -58,6 +58,14 @@
                             <option value="friendly">친근한 여행 가이드체</option>
                         </select>
                     </label>
+                    <label>
+                        정렬
+                        <select name="sort" aria-describedby="sort-note">
+                            <option value="accuracy" data-description="지역·장소 종류가 일치하고 주소가 구체적인 곳을 먼저 보여드려요.">정확도순</option>
+                            <option value="updated" data-description="한국관광공사의 장소 정보가 최근 수정된 순서예요.">정보 업데이트순</option>
+                        </select>
+                    </label>
+                    <p id="sort-note" class="sort-note">지역·장소 종류가 일치하고 주소가 구체적인 곳을 먼저 보여드려요.</p>
                     <button type="submit">여행지 찾기</button>
                 </div>
             </fieldset>

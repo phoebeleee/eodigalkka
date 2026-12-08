@@ -7,7 +7,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from core.places import PlaceLookupError, search_places
+from core.places import PlaceLookupError, PlaceSort, search_places
 from core.reasons import ReasonGenerationError, generate_reasons
 
 
@@ -45,9 +45,10 @@ def places(
     region: Literal["11", "26", "28", "41", "50", "51"],
     category: Literal["12", "14", "39"],
     tone: Literal["brief", "friendly"] = "brief",
+    sort: PlaceSort = "accuracy",
 ) -> SearchResult | JSONResponse:
     try:
-        found = search_places(region, category)
+        found = search_places(region, category, sort)
     except PlaceLookupError as error:
         logger.warning("Place lookup failed: %s", error)
         return JSONResponse(
