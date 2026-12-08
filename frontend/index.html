@@ -61,11 +61,24 @@
                     <label>
                         정렬
                         <select name="sort" aria-describedby="sort-note">
+                            <option value="visitors" data-description="공식 통계와 연결된 장소를 입장객이 많은 순서로 표시해요.">방문자순</option>
                             <option value="accuracy" data-description="지역·장소 종류가 일치하고 주소가 구체적인 곳을 먼저 보여드려요.">정확도순</option>
                             <option value="updated" data-description="한국관광공사의 장소 정보가 최근 수정된 순서예요.">정보 업데이트순</option>
                         </select>
                     </label>
-                    <p id="sort-note" class="sort-note">지역·장소 종류가 일치하고 주소가 구체적인 곳을 먼저 보여드려요.</p>
+                    <label id="visit-period-control" class="visit-period">
+                        입장객 집계 기간
+                        <select name="visit_period">
+                            <option value="year">2025년 전체</option>
+                            <option value="q1">2025년 1~3월</option>
+                            <option value="q2">2025년 4~6월</option>
+                            <option value="q3">2025년 7~9월</option>
+                            <option value="q4">2025년 10~12월</option>
+                        </select>
+                    </label>
+                    <p id="sort-note" class="sort-note"><span>공식 통계와 연결된 장소를 입장객이 많은 순서로 표시해요.</span>
+                        <a id="visitor-source" href="https://know.tour.go.kr/stat/tourReportBizDis.do">입장객 통계 출처</a>
+                    </p>
                     <button type="submit">여행지 찾기</button>
                 </div>
             </fieldset>

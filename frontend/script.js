@@ -2,7 +2,10 @@ const form = document.querySelector("#place-search");
 const filters = form.querySelector("fieldset");
 const regionSelect = form.elements.region;
 const sortSelect = form.elements.sort;
-const sortNote = document.querySelector("#sort-note");
+const sortNote = document.querySelector("#sort-note span");
+const visitPeriodControl = document.querySelector("#visit-period-control");
+const visitPeriod = form.elements.visit_period;
+const visitorSource = document.querySelector("#visitor-source");
 const regionMap = form.querySelector(".region-map");
 const regionButtons = regionMap.querySelectorAll("[data-region]");
 const searchStatus = document.querySelector("#search-status");
@@ -27,13 +30,17 @@ regionMap.hidden = false;
 
 function showSortNote() {
     sortNote.textContent = sortSelect.selectedOptions[0].dataset.description;
+    const usesVisitorCounts = sortSelect.value === "visitors";
+    visitPeriodControl.hidden = !usesVisitorCounts;
+    visitPeriod.disabled = !usesVisitorCounts;
+    visitorSource.hidden = !usesVisitorCounts;
 }
 
 sortSelect.addEventListener("change", showSortNote);
 window.addEventListener("pageshow", showSortNote);
 showSortNote();
 
-function placeCard(place) {
+function placeCard(place, showVisitors) {
     const item = document.createElement("li");
     const title = document.createElement("h2");
     const address = document.createElement("p");
@@ -43,7 +50,16 @@ function placeCard(place) {
     address.textContent = place.address || "주소 정보 없음";
     reason.className = "reason";
     reason.textContent = place.reason || "추천 이유를 불러오지 못했습니다.";
-    item.append(title, address, reason);
+    item.append(title, address);
+    if (showVisitors) {
+        const visitors = document.createElement("p");
+        visitors.className = "visit-count";
+        visitors.textContent = place.visitors == null
+            ? "입장객 집계 없음"
+            : `입장객 ${place.visitors.toLocaleString("ko-KR")}명`;
+        item.append(visitors);
+    }
+    item.append(reason);
     return item;
 }
 
@@ -64,7 +80,8 @@ form.addEventListener("submit", async (event) => {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
         const { items, notice } = await response.json();
-        results.replaceChildren(...items.map(placeCard));
+        const showVisitors = query.get("sort") === "visitors";
+        results.replaceChildren(...items.map(place => placeCard(place, showVisitors)));
         searchStatus.textContent = items.length
             ? `${region} · ${category} 검색 결과 ${items.length}곳`
             : `${region} · ${category} 검색 결과가 없습니다. 다른 조건을 선택해 보세요.`;

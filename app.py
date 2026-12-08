@@ -9,6 +9,7 @@ from pydantic import BaseModel
 
 from core.places import PlaceLookupError, PlaceSort, search_places
 from core.reasons import ReasonGenerationError, generate_reasons
+from core.visitors import VisitPeriod, visitor_count
 
 
 FRONTEND_DIR = Path(__file__).resolve().parent / "frontend"
@@ -23,6 +24,7 @@ class PlaceResult(BaseModel):
     name: str
     address: str
     reason: str | None = None
+    visitors: int | None = None
 
 
 class SearchResult(BaseModel):
@@ -46,9 +48,10 @@ def places(
     category: Literal["12", "14", "39"],
     tone: Literal["brief", "friendly"] = "brief",
     sort: PlaceSort = "accuracy",
+    visit_period: VisitPeriod = "year",
 ) -> SearchResult | JSONResponse:
     try:
-        found = search_places(region, category, sort)
+        found = search_places(region, category, sort, visit_period)
     except PlaceLookupError as error:
         logger.warning("Place lookup failed: %s", error)
         return JSONResponse(
@@ -68,8 +71,17 @@ def places(
         logger.warning("Reason generation failed: %s", error)
         reasons = {}
 
-    items = [PlaceResult(**place, reason=reasons.get(place["id"])) for place in found]
-    notice = None
+    items = [
+        PlaceResult(
+            **place,
+            reason=reasons.get(place["id"]),
+            visitors=visitor_count(region, place, visit_period) if sort == "visitors" else None,
+        )
+        for place in found
+    ]
+    notices = []
+    if sort == "visitors" and all(place.visitors is None for place in items):
+        notices.append("이 조건에 연결된 입장객 집계가 없어 정확도순으로 표시합니다.")
     if any(place.reason is None for place in items):
-        notice = "추천 이유를 불러오지 못한 장소가 있습니다."
-    return SearchResult(items=items, notice=notice)
+        notices.append("추천 이유를 불러오지 못한 장소가 있습니다.")
+    return SearchResult(items=items, notice=" ".join(notices) or None)

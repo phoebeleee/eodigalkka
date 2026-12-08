@@ -6,6 +6,7 @@ from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
 
 from app import places
+from core.visitors import visitor_count
 
 
 class PlaceSearchTests(TestCase):
@@ -44,3 +45,24 @@ class PlaceSearchTests(TestCase):
                 self.assertEqual(len(result.items), 10)
                 self.assertEqual(result.items[0].id, first_id)
                 self.assertEqual([place.id for place in result.items], [place["id"] for place in model_places])
+
+    def test_visitors_rank_published_counts_and_preserve_unmatched_places(self) -> None:
+        records = [
+            {"contentid": 1, "contenttypeid": "12", "title": "경복궁", "addr1": "서울특별시 용산구 11"},
+            {"contentid": 2, "contenttypeid": "12", "title": "덕수궁", "addr1": "서울특별시 중구 세종대로 99"},
+            {"contentid": 3, "contenttypeid": "12", "title": "경복궁", "addr1": "서울특별시 종로구 사직로 161"},
+        ]
+        payload = {"response": {
+            "header": {"resultCode": "0000"},
+            "body": {"totalCount": len(records), "items": {"item": records}},
+        }}
+        with patch.dict("os.environ", {"TOUR_API_KEY": "test-key"}):
+            with patch("core.places.urlopen", return_value=BytesIO(json.dumps(payload).encode())):
+                with patch("app.generate_reasons", return_value={}) as gemini:
+                    result = places(region="11", category="12", sort="visitors", visit_period="q1")
+
+        self.assertEqual([place.id for place in result.items], ["3", "2", "1"])
+        self.assertEqual(result.items[0].visitors, 521046 + 292608 + 450296)
+        self.assertIsNone(result.items[-1].visitors)
+        self.assertTrue(all("visitors" not in place for place in gemini.call_args.args[0]))
+        self.assertEqual(visitor_count("11", {"name": "경복궁", "address": "서울 종로구"}, "year"), 6886650)
