@@ -10,6 +10,19 @@ from core.visitors import visitor_count
 
 
 class PlaceSearchTests(TestCase):
+    def test_two_tones_share_one_recommendation(self) -> None:
+        place = {"id": "1", "name": "경복궁", "address": "서울 종로구"}
+        action = "궁궐 외관을 살펴보기"
+        with patch("app.search_places", return_value=[place]):
+            with patch("app.generate_reasons", return_value={"1": f"{action} 좋습니다."}) as model:
+                item = places(region="11", category="12", tone="friendly").items[0]
+
+        model.assert_called_once_with([place], "friendly")
+        self.assertEqual(item.reasons["brief"], f"{action} 좋습니다.")
+        self.assertEqual(item.reason, f"이곳에 들르실 때는 {action}를 추천해요.")
+        self.assertEqual(item.reason, item.reasons["friendly"])
+        self.assertGreater(len(item.reason), len(item.reasons["brief"]))
+
     def test_interrupted_tour_api_response_returns_controlled_error(self) -> None:
         with patch.dict("os.environ", {"TOUR_API_KEY": "test-key"}):
             with patch("core.places.urlopen", side_effect=IncompleteRead(b"partial body")):

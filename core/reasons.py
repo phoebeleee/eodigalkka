@@ -12,10 +12,11 @@ MODEL = "gemini-3.5-flash-lite"
 GEMINI_URL = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
 PROMPT_FILE = Path(__file__).resolve().parents[1] / "prompts" / "reason.txt"
 TONES = {
-    "brief": "간결한 안내체. 담백한 설명문으로 쓰고 문장은 ‘-할 수 있습니다.’나 ‘-하기 좋습니다.’로 끝낸다.",
-    "friendly": "친근한 여행 가이드체. 독자에게 말을 건네며 ‘-해 보세요.’처럼 자연스러운 제안으로 마무리한다.",
+    "brief": "간결한 안내체",
+    "friendly": "친근한 여행 가이드체",
 }
 ONE_SENTENCE = re.compile(r"[^.!?。！？\r\n]+[.!?。！？]")
+BASE_ENDING = " 좋습니다."
 REASONS_SCHEMA = {
     "type": "object",
     "properties": {
@@ -36,6 +37,14 @@ REASONS_SCHEMA = {
 
 class ReasonGenerationError(Exception):
     pass
+
+
+def reason_variants(reason: str) -> dict[str, str]:
+    action = reason.removesuffix(BASE_ENDING)
+    return {
+        "brief": reason,
+        "friendly": f"이곳에 들르실 때는 {action}를 추천해요.",
+    }
 
 
 def generate_reasons(places: list[dict[str, str]], tone: str) -> dict[str, str]:
@@ -103,6 +112,6 @@ def parse_reasons(payload: dict, place_ids: set[str]) -> dict[str, str]:
         seen_ids.add(place_id)
         if isinstance(reason, str):
             reason = reason.strip()
-            if len(reason) <= 120 and ONE_SENTENCE.fullmatch(reason):
+            if len(reason) <= 95 and reason.endswith("기" + BASE_ENDING) and ONE_SENTENCE.fullmatch(reason):
                 reasons[place_id] = reason
     return reasons

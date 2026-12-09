@@ -8,7 +8,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from core.places import PlaceLookupError, PlaceSort, search_places
-from core.reasons import ReasonGenerationError, generate_reasons
+from core.reasons import ReasonGenerationError, generate_reasons, reason_variants
 from core.visitors import VisitPeriod, visitor_count
 
 
@@ -24,6 +24,7 @@ class PlaceResult(BaseModel):
     name: str
     address: str
     reason: str | None = None
+    reasons: dict[str, str] | None = None
     visitors: int | None = None
 
 
@@ -71,14 +72,16 @@ def places(
         logger.warning("Reason generation failed: %s", error)
         reasons = {}
 
-    items = [
-        PlaceResult(
+    items = []
+    for place in found:
+        base_reason = reasons.get(place["id"])
+        variants = reason_variants(base_reason) if base_reason else None
+        items.append(PlaceResult(
             **place,
-            reason=reasons.get(place["id"]),
+            reason=variants[tone] if variants else None,
+            reasons=variants,
             visitors=visitor_count(region, place, visit_period) if sort == "visitors" else None,
-        )
-        for place in found
-    ]
+        ))
     notices = []
     if sort == "visitors" and all(place.visitors is None for place in items):
         notices.append("이 조건에 연결된 입장객 집계가 없어 정확도순으로 표시합니다.")
