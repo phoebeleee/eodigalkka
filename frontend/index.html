@@ -51,14 +51,36 @@
                             <option value="39">음식점</option>
                         </select>
                     </label>
-                    <label>
-                        추천 이유 말투
-                        <select name="tone">
-                            <option value="brief">간결한 안내체</option>
-                            <option value="friendly">친근한 여행 가이드체</option>
-                        </select>
-                    </label>
-                    <label>
+                    <fieldset class="tone-picker">
+                        <legend>추천 이유 말투</legend>
+                        <div class="tone-options">
+                            <label class="tone-option">
+                                <input type="radio" name="tone" value="brief" checked>
+                                <span class="tone-card">
+                                    <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true" focusable="false">
+                                        <circle cx="22" cy="22" r="22" fill="#e8eee0"/>
+                                        <path d="M11 27V18a11 11 0 0 1 22 0v9c-4 2-8 3-11 3s-7-1-11-3Z" fill="#35463b"/>
+                                        <path d="M8 38c2-6 7-9 14-9s12 3 14 9a22 22 0 0 1-28 0Z" fill="#67866c"/>
+                                        <path d="M15 18c5 0 8-2 10-5 0 3 2 5 4 6v3a7 7 0 0 1-14 0Z" fill="#f4d6ba"/>
+                                    </svg>
+                                    <span>간결한 안내체</span>
+                                </span>
+                            </label>
+                            <label class="tone-option">
+                                <input type="radio" name="tone" value="friendly">
+                                <span class="tone-card">
+                                    <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true" focusable="false">
+                                        <circle cx="22" cy="22" r="22" fill="#f4eadc"/>
+                                        <path d="M11 18a11 11 0 0 1 22 0c0 9 2 14 4 16-4 3-9 4-15 4s-11-1-15-4c2-2 4-7 4-16Z" fill="#644734"/>
+                                        <path d="M9 39c2-6 7-9 13-9s11 3 13 9a22 22 0 0 1-26 0Z" fill="#a85f47"/>
+                                        <path d="M15 19c3-1 6-3 7-6 1 3 4 5 7 6v3a7 7 0 0 1-14 0Z" fill="#f4d6ba"/>
+                                    </svg>
+                                    <span>친근한 여행 가이드체</span>
+                                </span>
+                            </label>
+                        </div>
+                    </fieldset>
+                    <label class="sort-field">
                         정렬
                         <select name="sort" aria-describedby="sort-note">
                             <option value="visitors" data-description="공식 통계와 연결된 장소를 입장객이 많은 순서로 표시해요.">방문자순</option>
